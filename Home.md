@@ -1,47 +1,47 @@
-HgDB Tutorial
-Doug Ilijev and Cole Stewart
-For HgDB beta 0.6.2, last updated 2015-05-14
-https://github.com/mercurydb/mercurydb
+# HgDB Tutorial
+* Doug Ilijev and Cole Stewart
+* For HgDB beta 0.6.2, last updated 2015-05-14
+* https://github.com/mercurydb/mercurydb
 
-Introduction
+# Introduction
 This tutorial will explain all of the parts of the HgDB system and API. We will rely on an interactive example, which we will build up and explain in phases, with source code provided to guide you at each step. We will provide a link to the complete source code so far at the end of each phase, which you can build and play with on your own. We have tried to ensure that the code linked externally at each stage will compile and work as expected against the latest version of HgDB, even if the code in this document contains errors or becomes out of sync with the latest version of HgDB.
 
 Through this tutorial, we will explain the API, its intended use, justification for included features (by exposition and example), and give as comprehensive a list of our features as possible so that this document can double as a technical reference.
 
-Disclaimer: We use Java 8!
+_**Disclaimer: We use Java 8!**_
 If you are squeamish about or unfamiliar with Java 7 and Java 8 features like lambdas, function references, the diamond operator, and other type inference features, you should be fine, but you may want to hang on tight (you may even learn quite a deal about those new Java features as you read this tutorial). Java 8 includes some essential features we needed to make the magic work, and also helps us provide a really nice syntax for some of the features of MercuryDB.
 
-Getting Started
-Required Tools
+## Getting Started
+**Required Tools:**
 Java 8 (HgDB depends on some new features in Java 1.8)
-Gradle https://gradle.org/
+Gradle <https://gradle.org/>
 Recommended Tools
 Java IDE (IntelliJ IDEA [preferred], or Eclipse Luna)
 
-Details
+**Details:**
 Before you get started, you need to have Gradle installed (as this is the build system we support, which is capable of running tasks in the order required to bootstrap and deploy an HgDB project). It is also recommended that you use an IDE which is friendly with Gradle such as IntelliJ IDEA, or to a lesser extent, Eclipse with the appropriate plugins.
 
 We found that IntelliJ IDEA was a superior IDE for our development workflow, and that is the tool that we have used to do most of our development and testing. We have rather little expertise with this system running under Eclipse; though we will try to provide adequate instructions in an Appendix if that is your preferred IDE. 
 
 See the Appendix for more detailed instructions on how to setup these examples in your preferred IDE. 
 
-Phase 0: Setup
+# Phase 0: Setup
 
 You can find source code for Phase 0 here:
-https://github.com/mercurydb/hgdb-example/tree/master/phase-0
+<https://github.com/mercurydb/hgdb-example/tree/master/phase-0>
 
 In Phase 0, we will not yet use any of the features of MercuryDB. We will just create a basic “Hello, World”-style application which has all of the build components necessary to get a feel for how a MercuryDB project will be shaped. In the next phase, we will start using the real features of MercuryDB.
 
 MercuryDB generates database logic using specifications given in Java classes as table schemas. First we must create a package for these table-schema classes. In our example, we will use:
 
-package examples.schema;
+    package examples.schema;
 
 We would like to define a table schema to represent a Person. As a first pass, a person has a name, age, and gender. We will expand on this definition later, but this will be enough to get us started. We will define the class as follows (in the standard Java way, nothing fancy here yet), and we will provide a constructor and toString methods so we can make a simple application using this library code.
 
-	// Person.java
-package examples.schema;
+    // Person.java
+    package examples.schema;
 
-public class Person {
+    public class Person {
 	private String name;
 	private int age;
 	private boolean gender; // male is true, female is false
@@ -54,60 +54,60 @@ public class Person {
  
 	public String toString() {
     		return String.format("{name=%s, age=%d, gender=%s}",
-name, age, gender ? "male" : "female");
+                                       name, age, gender ? "male" : "female");
 	}
 }
 
-Source code:
-https://github.com/mercurydb/hgdb-example/blob/master/phase-0/src/schema/java/examples/schema/Person.java
+_Source code:_
+<https://github.com/mercurydb/hgdb-example/blob/master/phase-0/src/schema/java/examples/schema/Person.java>
 
 We will now create the equivalent of a “Hello, World” application for HgDB complete with Gradle scripts to get everything up and running. We simply want to create an instance of this library class and print out its representation.
 
 We will create a new package for application code:
 
-package examples.app;
+    package examples.app;
 
 The distinction between library and package code will become clear later on as we build up this example. For now bear with us.
 
 In our Main application, we simply want to create a single Person object and then print it out, and say hello to our friend, John Doe.
 
-package examples.app;
+    package examples.app;
  
-import examples.schema.Person;
+    import examples.schema.Person;
  
-public class Main {
+    public class Main {
 	public static void main(String[] args) {
     	Person p = new Person("John Doe", 24, true);
     	System.out.println(p);
 	}
-}
+    }
 
-Source code:
-https://github.com/mercurydb/hgdb-example/blob/master/phase-0/src/main/java/examples/app/Main.java
+_Source code:_
+<https://github.com/mercurydb/hgdb-example/blob/master/phase-0/src/main/java/examples/app/Main.java>
 
 Great! We’re almost there. Now we just need to set up a Gradle script.
 
 The `gradle.build` script is provided with both the starter project and the phase 0 project. Here’s a link to the build script for phase 0:
-https://github.com/mercurydb/hgdb-example/blob/master/phase-0/build.gradle
+<https://github.com/mercurydb/hgdb-example/blob/master/phase-0/build.gradle>
 
 Now pop open a terminal, run `gradle run` (or just `gradle build` to check for errors if you don’t want to run the project -- `gradle run` will also run `gradle build`). All of the build tasks will be completely automated, some output will go by, and then you should hopefully get a print-out of our Person named John Doe, with all of his information displayed. Congratulations! “Hello, World” achieved!
 
 Let’s also take a look at what else happened in the build process. Part of the build process uses MercuryDB to generate a class for every one of the classes in the database schema package. You should see a line in the build output like the following:
 
-Extracting class examples.schema.Person to
-src/main/java/examples/db/PersonTable.java in examples.db
+    Extracting class examples.schema.Person to
+    src/main/java/examples/db/PersonTable.java in examples.db
 
 That output lets you know which classes have been generated by the build process. Of course you can always go to the designated output directory to look at these classes. We would invite you to poke around in that file, except that there is basically nothing there at this phase except for some boilerplate and setup code, because we haven’t set up our schema class to have anything meaningful for the database yet.
 
-0.1: More on Gradle
+## 0.1: More on Gradle
 
 The details of the Gradle build system are out of the scope of this document and we recommend you read one of the many great tutorials on Gradle if you’d like to know more, but for the sake of the tutorial if you use our provided Gradle build scripts, you should be fine. In fact, you will need to change very little about this script when you setup your own project.
 
 Near the top of the build script there is a set of fields which indicate the packages where each part of your source code can be found. You will need to update these fields to have the correct package names for your source code (e.g. `examples.schema`, below):
 
-project.ext.set('hgSchemaPackage', 'examples.schema')
-project.ext.set('hgDbPackage', 'examples.db')
-project.ext.set('hgAppPackage', 'examples.app')
+    project.ext.set('hgSchemaPackage', 'examples.schema')
+    project.ext.set('hgDbPackage', 'examples.db')
+    project.ext.set('hgAppPackage', 'examples.app')
 
 That’s all there is to it! Happy building!
 
