@@ -354,24 +354,20 @@ Source code for this section:
 
 <https://github.com/MercuryDB/hgdb-example/blob/master/phase-1/src/main/java/examples/app/Main.java>
 
-# Phase 2: [Removed]
-
-Phase 2 was recently moved. We are working on purging its existence from the documentation.
-
-# Phase 3: Joins
+# Phase 2: Joins
 
 You can find source code for phase 3 here:
 
 <https://github.com/MercuryDB/hgdb-example/tree/master/phase-3>
 
-Phase 3 introduces the concept of relational joins. Joins are effectively queries which return tuples of records from multiple tables in a database. For those familiar with the more traditional SQL joins, it is important to note that all joins in MercuryDB are effectively “inner join” operations. This means that combinations of records are only added to the resulting join stream when both joined records satisfy the given predicate for the query. For SQL, this is traditionally the default join operation. In this phase of the tutorial, multi-table joins, self joins, and the tuple identification system will be presented. 
+Phase 2 introduces the concept of relational joins. Joins are effectively queries which return tuples of records from multiple tables in a database. For those familiar with the more traditional SQL joins, it is important to note that all joins in MercuryDB are effectively “inner join” operations. This means that combinations of records are only added to the resulting join stream when both joined records satisfy the given predicate for the query. For SQL, this is traditionally the default join operation. In this phase of the tutorial, multi-table joins, self joins, and the tuple identification system will be presented. 
 
 
-## 3.1 The Join API
+## 2.1 The Join API
 
 Every join operation in MercuryDB must be processed via one of the static `join` methods available in the `HgDB` class. At the core, a single join query consists of two join keys defined by the generated table classes and a predicate. Any predicate is allowed via the `HgBiPredicate` interface, but only those static relations defined by `HgRelation` can take advantages of the indexing and hashing capabilities of the system.
 
-## 3.3  Multi-Table and Self Joins
+## 2.3  Multi-Table and Self Joins
 
 To explore a simple case where joins can be used with MercuryDB, we add 3 more classes to the schema, resulting in the following classes in `examples.schema`:
 
@@ -403,7 +399,7 @@ The FamilyEvent class is simply a class to hold metadata regarding family events
         /* ... */
     }
 
-### 3.3.1 Multi-Table Joins
+### 2.3.1 Multi-Table Joins
 The source for this section can be found at:
 
 <https://github.com/MercuryDB/hgdb-example/blob/master/phase-3/src/main/java/examples/app/Main.java>
@@ -436,7 +432,7 @@ The predicate used by default is equality and is omitted in the above join query
 
 There’s quite a lot going on here. The join operation makes use of a custom relation, so the join algorithm is reduced to nested loops. The most important point here is what follows the join call. The return type of all join methods in MercuryDB is `HgTupleStream`, which is essentially an `HgStream<HgTuple>`, or simply a stream of tuples. Java 8 allows us access to the forEach method because of the HgStream’s Iterable nature, which we use above, but note we could have used a for each loop all the same. HgTuples are coupled tightly with the stream that contains them. In fact, HgTuple is an inner class of HgTupleStream. When a stream is created, the stream is immediately told the id’s for the objects it is going to contain, and it creates specific unique indexes sequentially starting at 0 for each id. In this case those id’s are the default id’s for Person and FamilyEvent, which are defined by PersonTable.ID and FamilyEvent.ID. When a tuple is created, it asks its containing stream what indexes it has saved for those types and fills in its Object array accordingly. We can extract values from the tuple using the `get(TableID<T>)` function.
 
-### 3.3.2 Self Joins
+### 2.3.2 Self Joins
 
 When joins are performed between different tables, using the default table ID’s is perfectly fine, and encouraged as it makes the query more concise. However, when performing self joins, it is not possible to use the default identifier for the records in the join result because we need to reference the records in the tuple as separate entities even though they are the same type. This is done through a tuple identification system in the TableID class. ID’s can be made in one of two ways:
 
@@ -469,7 +465,7 @@ The below join query is a self join on the family table which returns all family
 
 Because children are stored as a Collection in the Family class, we had to use the `IN` relation, which in this case tested if the children Collection contained the father for every pair of families in the table.
 
-### 3.3.3 Joining 3 or More Tables
+### 2.3.3 Joining 3 or More Tables
 
 The Join API allows for the use of more than one join predicate in a join operation. When more than one predicate is used in a join operation, each predicate must be wrapped in a JoinPredicate object. The following example returns all people who have friends with a father that is friends with the parent of the source person. Note that in the below example how we use multiple aliases for a single table and how we utlize the built-in predicates in HgRelation as well as custom predicates defined by typed lambda expressions. Also, when we need to define a predicate which needs to use the record from the table itself, we use the onReference() join key function. For instance, in the second predicate of the query below, we want to compare the mother and father of each family relation from the table with the person value of the friend relation. Specifying a specific value of the family relation as a join key would not allow access to both the mother and father of the family at the same time. The onReference() function allows us a simple identity extractor that affords us access to more powerful custom predicates like below.
 
@@ -498,13 +494,13 @@ The Join API allows for the use of more than one join predicate in a join operat
 
 When multiple join predicates are used, a simple set of heuristics is used to calculate the order in which to process the join. If the predicates do not unify, meaning there is no logical way to perform the given set of joins in any order, an exception is thrown. The index with the smallest result will be used first, and then hash joins are performed where applicable, and then finally the joins which are known to be reduced to nested loops are performed. The join operations could also be chained together manually, but we encourage the use of this API, as its performance will continue to be improved upon. In these examples, the `IN` relation reduces the joins to nested loops always, but we are currently working on a new set of join algorithms for collection-based joins. 
 
-## 3.4 The Graph API
+## 2.4 The Graph API
 
 The Graph API for MercuryDB is implemented such that a join operation defines the edges between the nodes in the graph. We can then use the graph for direct queries or as a join predicate that tests for reachability between the nodes. The class for creating such graphs is found in HgQueryGraph. The examples for this section can be found at:
 
 <https://github.com/MercuryDB/hgdb-example/blob/master/phase-3/src/main/java/examples/app/Main.java#L183>
 
-### 3.4.1 Creating an HgQueryGraph
+### 2.4.1 Creating an HgQueryGraph
 
 Creating an HgQueryGraph requires 3 things:
 1. An HgTupleStream, which is the result of a join operation
@@ -526,7 +522,7 @@ Consider the example where we want to know every grandparent of every person. We
 
 As the join stream is iterated over, the extractors pull the keys out from each tuple. The graph keeps track of a map of keys to internal Nodes. If the key, in this case a family instance, has not been seen, an entry is placed into this map. If it has been seen, the key is retrieved. In both cases the node associated with the target key is added the association list of the source key. 
 
-### 3.4.2 Using a Reachability Predicate in a Join (Transitive Closure)
+### 2.4.2 Using a Reachability Predicate in a Join (Transitive Closure)
 
 After we have built the graph, we now have access to a new, more powerful set of queries based on the relations defined by the join. In the example’s case, we can now see if a person is a descendant of another person, and we can in fact see all people that are descendants of another person. Simply checking to see if a person is a descendant of another person is a check for reachability from one node to another node in the graph. The graph has a method which returns an HgBiPredicate that can be used in the relation for a join. The following query returns all pairs of FamilyRelation instances in which the father or mother of the family referenced by `FAMILY_ALIAS_1` is present in the children list of the family referenced by `FAMILY_ALIAS_0`.
 
@@ -538,7 +534,7 @@ After we have built the graph, we now have access to a new, more powerful set of
            FamilyRelation f2 = t.get(FAMILY_ALIAS_1);
            /* f2.children is descendant of f1.father, f1.mother */ }));
 
-### 3.4.3 Querying the Graph Directly
+### 2.4.3 Querying the Graph Directly
 
 We can also query the graph directly without using a join. In the following example, we query for all descendants of every family in the table using a graph traversal from every family in the `FamilyRelationTable`:
 
@@ -552,7 +548,7 @@ We can also query the graph directly without using a join. In the following exam
         });
     });
 
-# Phase 4: Inheritance and Polymorphism
+# Phase 3: Inheritance and Polymorphism
 
 This phase is currently a work in progress. The important thing to note is that the inheritance found in the schema will be represented in the tables. Indexes are always updated in their proper table, meaning, an “Employee” table update will also update the “Person” table given that Employee is a subclass of Person. 
 
