@@ -5,6 +5,8 @@
 * For HgDB beta 0.6.3, last updated 2015-05-14
 * https://github.com/mercurydb/mercurydb
 
+---
+
 # Introduction
 This tutorial will explain all of the parts of the HgDB system and API. We will rely on an interactive example, which we will build up and explain in phases, with source code provided to guide you at each step. We will provide a link to the complete source code so far at the end of each phase, which you can build and play with on your own. We have tried to ensure that the code linked externally at each stage will compile and work as expected against the latest version of HgDB, even if the code in this document contains errors or becomes out of sync with the latest version of HgDB.
 
