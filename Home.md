@@ -1,6 +1,8 @@
 # HgDB Tutorial
 * Doug Ilijev and Cole Stewart
-* For HgDB beta 0.6.2, last updated 2015-05-14
+* Dr. Don Batory
+* The University of Texas at Austin
+* For HgDB beta 0.6.3, last updated 2015-05-14
 * https://github.com/mercurydb/mercurydb
 
 # Introduction
@@ -43,21 +45,21 @@ We would like to define a table schema to represent a Person. As a first pass, a
     package examples.schema;
 
     public class Person {
-	private String name;
-	private int age;
-	private boolean gender; // male is true, female is false
+	    private String name;
+	    private int age;
+	    private boolean gender; // male is true, female is false
  
-	public Person(String name, int age, boolean gender) {
-    	this.name = name;
-    	this.age = age;
-    	this.gender = gender;
-	}
+	    public Person(String name, int age, boolean gender) {
+        	this.name = name;
+        	this.age = age;
+        	this.gender = gender;
+	    }
  
-	public String toString() {
-    		return String.format("{name=%s, age=%d, gender=%s}",
+	    public String toString() {
+        		return String.format("{name=%s, age=%d, gender=%s}",
                                        name, age, gender ? "male" : "female");
-	}
-}
+	    }
+    }
 
 _source code:_
 
@@ -78,10 +80,10 @@ In our Main application, we simply want to create a single Person object and the
     import examples.schema.Person;
  
     public class Main {
-	public static void main(String[] args) {
-    	Person p = new Person("John Doe", 24, true);
-    	System.out.println(p);
-	}
+	    public static void main(String[] args) {
+    	    Person p = new Person("John Doe", 24, true);
+    	    System.out.println(p);
+	    }
     }
 
 _source code:_
@@ -352,7 +354,7 @@ Source code for this section:
 
 <https://github.com/MercuryDB/hgdb-example/blob/master/phase-1/src/main/java/examples/app/Main.java>
 
-Phase 2: [Removed]
+# Phase 2: [Removed]
 
 Phase 2 was recently moved. We are working on purging its existence from the documentation.
 
