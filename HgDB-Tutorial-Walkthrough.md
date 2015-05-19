@@ -1,4 +1,4 @@
-# HgDB Tutorial
+# HgDB Tutorial Walkthrough
 * Doug Ilijev and Cole Stewart
 * Dr. Don Batory
 * The University of Texas at Austin
