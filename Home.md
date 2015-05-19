@@ -23,9 +23,9 @@ Java IDE (IntelliJ IDEA [preferred], or Eclipse Luna)
 **Details:**
 Before you get started, you need to have Gradle installed (as this is the build system we support, which is capable of running tasks in the order required to bootstrap and deploy an HgDB project). It is also recommended that you use an IDE which is friendly with Gradle such as IntelliJ IDEA, or to a lesser extent, Eclipse with the appropriate plugins.
 
-We found that IntelliJ IDEA was a superior IDE for our development workflow, and that is the tool that we have used to do most of our development and testing. We have rather little expertise with this system running under Eclipse; though we will try to provide adequate instructions in an Appendix if that is your preferred IDE. 
+We found that IntelliJ IDEA was a superior IDE for our development workflow, and that is the tool that we have used to do most of our development and testing.
 
-See the Appendix for more detailed instructions on how to setup these examples in your preferred IDE. 
+See the [Building and IDE Support](https://github.com/MercuryDB/hgdb-example/wiki/Building-and-IDE-Support) page for more detailed instructions on how to setup these examples in your preferred IDE. 
 
 # Phase 0: Setup
 
