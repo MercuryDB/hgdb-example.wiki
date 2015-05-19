@@ -27,7 +27,8 @@ See the Appendix for more detailed instructions on how to setup these examples i
 
 # Phase 0: Setup
 
-You can find source code for Phase 0 here:
+_source code:_
+
 <https://github.com/mercurydb/hgdb-example/tree/master/phase-0>
 
 In Phase 0, we will not yet use any of the features of MercuryDB. We will just create a basic “Hello, World”-style application which has all of the build components necessary to get a feel for how a MercuryDB project will be shaped. In the next phase, we will start using the real features of MercuryDB.
@@ -58,7 +59,8 @@ We would like to define a table schema to represent a Person. As a first pass, a
 	}
 }
 
-_Source code:_
+_source code:_
+
 <https://github.com/mercurydb/hgdb-example/blob/master/phase-0/src/schema/java/examples/schema/Person.java>
 
 We will now create the equivalent of a “Hello, World” application for HgDB complete with Gradle scripts to get everything up and running. We simply want to create an instance of this library class and print out its representation.
@@ -82,12 +84,14 @@ In our Main application, we simply want to create a single Person object and the
 	}
     }
 
-_Source code:_
+_source code:_
+
 <https://github.com/mercurydb/hgdb-example/blob/master/phase-0/src/main/java/examples/app/Main.java>
 
 Great! We’re almost there. Now we just need to set up a Gradle script.
 
 The `gradle.build` script is provided with both the starter project and the phase 0 project. Here’s a link to the build script for phase 0:
+
 <https://github.com/mercurydb/hgdb-example/blob/master/phase-0/build.gradle>
 
 Now pop open a terminal, run `gradle run` (or just `gradle build` to check for errors if you don’t want to run the project -- `gradle run` will also run `gradle build`). All of the build tasks will be completely automated, some output will go by, and then you should hopefully get a print-out of our Person named John Doe, with all of his information displayed. Congratulations! “Hello, World” achieved!
@@ -111,26 +115,27 @@ Near the top of the build script there is a set of fields which indicate the pac
 
 That’s all there is to it! Happy building!
 
-Phase 1: Basic DB Features
+# Phase 1: Basic DB Features
 
-You can find source code for Phase 1 here:
-https://github.com/mercurydb/hgdb-example/tree/master/phase-1
+_source code:_
+
+<https://github.com/mercurydb/hgdb-example/tree/master/phase-1>
 
 In Phase 1 we will introduce and motivate several basic features of MercuryDB and the associated APIs. In particular, the features we will explore in this phase are:
 
-The `@HgValue` and `@HgUpdate` annotations
-Using `@HgValue` on public methods to create a representation of internal fields as database table **values**
-Using methods marked `@HgUpdate` to update internal state and indexes
-The `HgDB` class and the `query` and `join` methods, which are the main interface to the database logic in *MercuryDB* applications
-The `HgStream` class and creating streams of the rows in a table
-Using the Java 8 Stream API to interact with `HgStream`s
-The `HgRelation` class and comparing fields of objects in the database
-The `TableID` class and creating table aliases for self-joins
-Joins, notably self-joins (we will cover joins between different tables as we add more table schema classes in future phases of this tutorial)
+* The `@HgValue` and `@HgUpdate` annotations
+* Using `@HgValue` on public methods to create a representation of internal fields as database table **values**
+* Using methods marked `@HgUpdate` to update internal state and indexes
+* The `HgDB` class and the `query` and `join` methods, which are the main interface to the database logic in MercuryDB applications
+* The `HgStream` class and creating streams of the rows in a table
+* Using the Java 8 Stream API to interact with `HgStream`s
+* The `HgRelation` class and comparing fields of objects in the database
+* The `TableID` class and creating table aliases for self-joins
+* Joins, notably self-joins (we will cover joins between different tables as we add more table schema classes in future phases of this tutorial)
 
 We designed MercuryDB to support well-accepted Java object-oriented programming standards (information hiding, encapsulation, polymorphism) while also allowing a huge amount of flexibility and providing all of the features you would expect from a classic database system. Also due to the complexity of the system, we wanted to design the API to be as transparent as possible (we don’t want users to NEED an IDE to figure out what exactly what is going on just so they can use the API). To this end, we designed an annotation system which users will use to markup their schema classes and provide MercuryDB with the information it needs to generate the database and table logic to do what you want it to do. This places more overhead on the programmer initially for ultimately a huge payoff in flexibility. Some of this will not become clear until later in this tutorial.
 
-1.1: Values, Indexes, and Updates
+## 1.1: Values, Indexes, and Updates
 
 If we are going to treat our schema classes as tables we need to indicate what values the class’s instance data represents. The way we choose the values defines the columns of the database table. In line with the Java practice of using getters and setters to access and modify data, we use the `@HgValue` and `@HgUpdate` annotations to mark which methods’ return values represent a **value** and which methods update those **values** respectively.
 
@@ -140,34 +145,34 @@ There can only be one method marked `@HgValue(“somevalue”)` for a **value** 
 
 You need to import the following to use these annotations:
 
-import org.mercurydb.annotations.HgValue;
-import org.mercurydb.annotations.HgUpdate;
-import org.mercurydb.annotations.HgIndexStyle; // if used
+    import org.mercurydb.annotations.HgValue;
+    import org.mercurydb.annotations.HgUpdate;
+    import org.mercurydb.annotations.HgIndexStyle; // if used
 
 Below we summarize all of the various ways these annotations can be written and their meanings.
 
-1.1.1 @HgValue 
+### 1.1.1 @HgValue 
  
-/*
-Specify an unindexed value called "name" which
-represents the result of getName (a String).
-*/
-@HgValue("name")
-public String getName() { /* ... */ }
+    /*
+    Specify an unindexed value called "name" which
+    represents the result of getName (a String).
+    */
+    @HgValue("name")
+    public String getName() { /* ... */ }
  
-/*
-Specify a value called "ono" with an ORDERED index, which
-represents the result of getOrderNumber (an int).
-*/
-@HgValue(value = "ono", index = HgIndexStyle.ORDERED)
-public int getOrderNumber() { /* ... */ }
+    /*
+    Specify a value called "ono" with an ORDERED index, which
+    represents the result of getOrderNumber (an int).
+    */
+    @HgValue(value = "ono", index = HgIndexStyle.ORDERED)
+    public int getOrderNumber() { /* ... */ }
  
-/*
-Specify a value called "pnos" with an UNORDERED index,
-which represents the result of getPartNumbers (a List<Part>).
-*/
-@HgValue(value = "pnos", index = HgIndexStyle.UNORDERED)
-public List<Part> getPartNumbers() { /* ... */ }
+    /*
+    Specify a value called "pnos" with an UNORDERED index,
+    which represents the result of getPartNumbers (a List<Part>).
+    */
+    @HgValue(value = "pnos", index = HgIndexStyle.UNORDERED)
+    public List<Part> getPartNumbers() { /* ... */ }
 
 In order to have an `ORDERED` index the return type needs to have a natural order, either by being a primitive type or by implementing the `Comparable<T>` interface.
 
@@ -175,41 +180,41 @@ In the example above, there might not be any useful concept of ordering for thes
 
 Because of limitations of the types we can supply to Annotations in Java, we can only use the “natural order” of objects for ORDERED indexing. The natural order is defined by implementing the Comparable<T> interface (and is automatic for primitive types). Therefore if you would like to define your own ordering for a type like `Collection<T>`, you should create a subclass of that type, and override the implementation of `int compareTo(T other)` to define the ordering. For example:
 
-	class MyOrderedList extends ArrayList<Foo> {
-		/**
- * Compare the Lists by the value of their
- * leading elements.
- */
-		@Override
-		int compareTo(Foo other) {
-return this.get(0).compareTo(other.get(0));
-}
-	}
+    class MyOrderedList extends ArrayList<Foo> {
+        /**
+          * Compare the Lists by the value of their
+          * leading elements.
+          */
+        @Override
+        int compareTo(Foo other) {
+            return this.get(0).compareTo(other.get(0));
+        }
+    }
 
 Note that it is possible to have Collections as values. We have implemented logic to deal with Collections as first-class database value types in the ways which make sense for Collections. 
 
 
-1.1.2 @HgUpdate
+### 1.1.2 @HgUpdate
 
-/*
-Specify that setName() will update the value named "name".
-*/
-@HgUpdate("name")
-public void setName(String str) { /* ... */ }
+    /*
+     * Specify that setName() will update the value named "name".
+     */
+    @HgUpdate("name")
+    public void setName(String str) { /* ... */ }
 
-/*
-Specify that baz() will update the values named "foo" and "bar".
-You can specify any number of values.
-*/
-@HgUpdate({"foo", "bar"})
-public void baz() { /* ... */ }
+    /*
+     * Specify that baz() will update the values named "foo" and "bar".
+     * You can specify any number of values.
+     */
+    @HgUpdate({"foo", "bar"})
+    public void baz() { /* ... */ }
 
 
 These methods could update some internal state of the object which is not of the same type as the value it updates, but that's okay because all we care about is that the result of calling this method is that the corresponding `@HgValue`s have changed, and those `@HgValue`s will be automatically updated in any applicable indexes. Because the actual operation of this method is not our concern, we can allow any number of parameters of any type and a return value of any type for any method marked `@HgUpdate`.
 
 It is important that the developer take note that they should not mark a method as an update for a particular value if it does not cause that named value to be updated because this will introduce inefficiencies into the program in the form of forcing additional unnecessary updates to any applicable indexes on those values.
 
-1.1.3 Adding HgValues to the Person schema
+### 1.1.3 Adding HgValues to the Person schema
 
 Now that we understand how `@HgValue` and `@HgUpdate` can be used to define the structure of our tables, let’s add some annotations to our person class.
 
@@ -247,9 +252,10 @@ Values do not have to be strictly backed by a private field. They can be compute
 The method `canSmoke` is similar. Note that both methods use an `UNORDERED` index because booleans don’t have a useful ordering for our purposes.
 
 Source code for this section:
-https://github.com/mercurydb/hgdb-example/blob/master/phase-1/src/schema/java/examples/schema/Person.java
 
-1.1.4 Adding HgUpdates to the Person schema
+<https://github.com/mercurydb/hgdb-example/blob/master/phase-1/src/schema/java/examples/schema/Person.java>
+
+### 1.1.4 Adding HgUpdates to the Person schema
 
 Now that we have named methods which represent the values in our schema, we need to indicate ways to update those values. Whenever a method can be used to change the return value of one or more `@HgValue`s, we need to mark it as an `@HgUpdate` with one or more names indicating the affected `@HgValue`s. In our schema, updating the name is very standard. We use a simple setter and mark it as an update for the value “name”. The value “gender” is similar.
 
@@ -268,10 +274,11 @@ However, in this schema, any update to “age” also updates the values based o
 You can see the effects of updating values with these methods and then performing additional queries by reviewing and running the Main.java source code linked the following sections.
 
 Source code for this section:
-https://github.com/mercurydb/hgdb-example/blob/master/phase-1/src/schema/java/examples/schema/Person.java
+
+<https://github.com/mercurydb/hgdb-example/blob/master/phase-1/src/schema/java/examples/schema/Person.java>
 
 
-1.2 Inserting and Viewing Contents of Tables
+## 1.2 Inserting and Viewing Contents of Tables
 
 That concludes the definition of the schema for Phase 1. Now we will use the schema to create a main application where we will insert some data into the database and perform database-style queries and joins. The linked source code listing contains the data we insert, and it is recommended that you run the application (using `gradle run`) to see the results of the queries in the `main` method.
 
@@ -286,20 +293,21 @@ In order to get a stream of all the values actually present in the `PersonTable`
 Since we defined a `toString()` method for the `Person` class, the output will be easily readable and we’ll see the information we put into the `PersonTable` automatically by constructing objects. Everything checks out.
 
 Source code for this section:
-https://github.com/MercuryDB/hgdb-example/blob/master/phase-1/src/main/java/examples/app/Main.java
 
-1.3 The HgDB Query Engine
+<https://github.com/MercuryDB/hgdb-example/blob/master/phase-1/src/main/java/examples/app/Main.java>
+
+## 1.3 The HgDB Query Engine
 
 MercuryDB defines the `HgDB` class which acts as the main interface to all of the database query and join logic the MercuryDB library implements. The result of any query or join is always a type of HgStream so the same types of logic and manipulations as described above apply if you want to view or manipulate the results. We’ll discuss the specifics of the types returned in the following sections. This section will cover only non-join queries.
 
 Each generated Table class provides the following predicate generators for each of the following relations:
 
-eq (==)
-ne (!=)
-lt (<)
-le (<=)
-gt (>)
-ge (>=)
+* eq (==)
+* ne (!=)
+* lt (<)
+* le (<=)
+* gt (>)
+* ge (>=)
 
 If using an `UNORDERED` index, then only `eq` and `ne` will work quickly, the others will be much slower (using nested loops and effectively doing an exhaustive search of the objects in the Table). If using an `ORDERED` index, then all of these will work quickly. The relations will perform the tests as you would expect and return a stream containing all of the objects from that table which match the query. The generators are classes that have a method corresponding to each named value in the schema class. You indicate the value you are querying by calling the method named after that value, and you indicate the value you’re querying against by providing it as an argument.
 
@@ -341,34 +349,37 @@ The `predicate` method allows a user to specify any test by supplying a lambda w
 If you are unfamiliar with the lambda syntax, note that the left side of the arrow is a parameter of an inferred type, in this case a `Person` object, and the right side of the arrow is an expression which returns a boolean. Any objects for which this lambda returns true will be included in the stream. One can also use curly braces to define a function body and perform arbitrarily complex logic to perform the test.
 
 Source code for this section:
-https://github.com/MercuryDB/hgdb-example/blob/master/phase-1/src/main/java/examples/app/Main.java
+
+<https://github.com/MercuryDB/hgdb-example/blob/master/phase-1/src/main/java/examples/app/Main.java>
 
 Phase 2: [Removed]
 
 Phase 2 was recently moved. We are working on purging its existence from the documentation.
 
-Phase 3: Joins
+# Phase 3: Joins
 
 You can find source code for phase 3 here:
-https://github.com/MercuryDB/hgdb-example/tree/master/phase-3
+
+<https://github.com/MercuryDB/hgdb-example/tree/master/phase-3>
 
 Phase 3 introduces the concept of relational joins. Joins are effectively queries which return tuples of records from multiple tables in a database. For those familiar with the more traditional SQL joins, it is important to note that all joins in MercuryDB are effectively “inner join” operations. This means that combinations of records are only added to the resulting join stream when both joined records satisfy the given predicate for the query. For SQL, this is traditionally the default join operation. In this phase of the tutorial, multi-table joins, self joins, and the tuple identification system will be presented. 
 
 
-3.1 The Join API
+## 3.1 The Join API
 
-Ever join operation in MercuryDB must be processed via one of the static `join` methods available in the `HgDB` class. At the core, a single join query consists of two join keys defined by the generated table classes and a predicate. Any predicate is allowed via the `HgBiPredicate` interface, but only those static relations defined by `HgRelation` can take advantages of the indexing and hashing capabilities of the system.
+Every join operation in MercuryDB must be processed via one of the static `join` methods available in the `HgDB` class. At the core, a single join query consists of two join keys defined by the generated table classes and a predicate. Any predicate is allowed via the `HgBiPredicate` interface, but only those static relations defined by `HgRelation` can take advantages of the indexing and hashing capabilities of the system.
 
-3.3  Multi-Table and Self Joins
+## 3.3  Multi-Table and Self Joins
 
 To explore a simple case where joins can be used with MercuryDB, we add 3 more classes to the schema, resulting in the following classes in `examples.schema`:
 
-FamilyEvent
-FamilyRelation
-FriendRelation
+    FamilyEvent
+    FamilyRelation
+    FriendRelation
 
 The 3 classes can be found at:
-https://github.com/MercuryDB/hgdb-example/tree/master/phase-3/src/schema/java/examples/schema
+
+<https://github.com/MercuryDB/hgdb-example/tree/master/phase-3/src/schema/java/examples/schema>
 
 The Person class is equivalent to the one used in the previous phase. The Family class represents a collection of relationships present in a single generational family:
 
@@ -390,9 +401,11 @@ The FamilyEvent class is simply a class to hold metadata regarding family events
         /* ... */
     }
 
-3.3.1 Multi-Table Joins
+### 3.3.1 Multi-Table Joins
 The source for this section can be found at:
-https://github.com/MercuryDB/hgdb-example/blob/master/phase-3/src/main/java/examples/app/Main.java
+
+<https://github.com/MercuryDB/hgdb-example/blob/master/phase-3/src/main/java/examples/app/Main.java>
+
 Every table in MercuryDB defines a join key for every value in the table similar to the way an extractor for single-table queries is defined for every value in the table. Observe the following join query in the Main class of phase 3:
 
     HgDB.join(
@@ -421,12 +434,12 @@ The predicate used by default is equality and is omitted in the above join query
 
 There’s quite a lot going on here. The join operation makes use of a custom relation, so the join algorithm is reduced to nested loops. The most important point here is what follows the join call. The return type of all join methods in MercuryDB is `HgTupleStream`, which is essentially an `HgStream<HgTuple>`, or simply a stream of tuples. Java 8 allows us access to the forEach method because of the HgStream’s Iterable nature, which we use above, but note we could have used a for each loop all the same. HgTuples are coupled tightly with the stream that contains them. In fact, HgTuple is an inner class of HgTupleStream. When a stream is created, the stream is immediately told the id’s for the objects it is going to contain, and it creates specific unique indexes sequentially starting at 0 for each id. In this case those id’s are the default id’s for Person and FamilyEvent, which are defined by PersonTable.ID and FamilyEvent.ID. When a tuple is created, it asks its containing stream what indexes it has saved for those types and fills in its Object array accordingly. We can extract values from the tuple using the `get(TableID<T>)` function.
 
-3.3.2 Self Joins
+### 3.3.2 Self Joins
 
 When joins are performed between different tables, using the default table ID’s is perfectly fine, and encouraged as it makes the query more concise. However, when performing self joins, it is not possible to use the default identifier for the records in the join result because we need to reference the records in the tuple as separate entities even though they are the same type. This is done through a tuple identification system in the TableID class. ID’s can be made in one of two ways:
 
-By creating a permanent id -- TableID.createName()
-By creating a temporary alias -- TableID.createAlias()
+1. By creating a permanent id -- TableID.createName()
+2. By creating a temporary alias -- TableID.createAlias()
 
 Once a temporary alias is made, permanent identifiers can no longer be made. The generated tables make use of the permanent id generation. The same technique can be seen at the top of Main:
 
@@ -437,7 +450,7 @@ Once a temporary alias is made, permanent identifiers can no longer be made. The
 
 A temporary alias is created inside the main method as well, but note that we could have  made it permanent with the others just as well. The temporary alias in main is shown below:
 
-TableID<Family> FAMILY_ALIAS_1 = TableID.createAlias();
+    TableID<Family> FAMILY_ALIAS_1 = TableID.createAlias();
 
 The below join query is a self join on the family table which returns all family pairs in which the children of the family referenced by FamilyTable.ID are grandchildren of the father in the family referenced by FAMILY_ALIAS_0, and we can simply follow the references in the given families to retrieve the corresponding grandfather and grandchildren:
 
@@ -454,16 +467,16 @@ The below join query is a self join on the family table which returns all family
 
 Because children are stored as a Collection in the Family class, we had to use the `IN` relation, which in this case tested if the children Collection contained the father for every pair of families in the table.
 
-3.3.3 Joining 3 or More Tables
+### 3.3.3 Joining 3 or More Tables
 
 The Join API allows for the use of more than one join predicate in a join operation. When more than one predicate is used in a join operation, each predicate must be wrapped in a JoinPredicate object. The following example returns all people who have friends with a father that is friends with the parent of the source person. Note that in the below example how we use multiple aliases for a single table and how we utlize the built-in predicates in HgRelation as well as custom predicates defined by typed lambda expressions. Also, when we need to define a predicate which needs to use the record from the table itself, we use the onReference() join key function. For instance, in the second predicate of the query below, we want to compare the mother and father of each family relation from the table with the person value of the friend relation. Specifying a specific value of the family relation as a join key would not allow access to both the mother and father of the family at the same time. The onReference() function allows us a simple identity extractor that affords us access to more powerful custom predicates like below.
 
-TableID<FriendRelation> friendId1 = TableID.createAlias();
-TableID<FamilyRelation> familyId1 = TableID.createAlias();
-TableID<FriendRelation> friendId2 = TableID.createAlias();
-TableID<FriendRelation> friendId3 = TableID.createAlias();
+    TableID<FriendRelation> friendId1 = TableID.createAlias();
+    TableID<FamilyRelation> familyId1 = TableID.createAlias();
+    TableID<FriendRelation> friendId2 = TableID.createAlias();
+    TableID<FriendRelation> friendId3 = TableID.createAlias();
 
-HgDB.join(
+    HgDB.join(
        new JoinPredicate(
                FriendRelationTable.as(friendId1).on.person(),
                FamilyRelationTable.as(familyId1).on.children(), 
@@ -483,24 +496,24 @@ HgDB.join(
 
 When multiple join predicates are used, a simple set of heuristics is used to calculate the order in which to process the join. If the predicates do not unify, meaning there is no logical way to perform the given set of joins in any order, an exception is thrown. The index with the smallest result will be used first, and then hash joins are performed where applicable, and then finally the joins which are known to be reduced to nested loops are performed. The join operations could also be chained together manually, but we encourage the use of this API, as its performance will continue to be improved upon. In these examples, the `IN` relation reduces the joins to nested loops always, but we are currently working on a new set of join algorithms for collection-based joins. 
 
-3.4 The Graph API
+## 3.4 The Graph API
 
 The Graph API for MercuryDB is implemented such that a join operation defines the edges between the nodes in the graph. We can then use the graph for direct queries or as a join predicate that tests for reachability between the nodes. The class for creating such graphs is found in HgQueryGraph. The examples for this section can be found at:
 
-https://github.com/MercuryDB/hgdb-example/blob/master/phase-3/src/main/java/examples/app/Main.java#L183
+<https://github.com/MercuryDB/hgdb-example/blob/master/phase-3/src/main/java/examples/app/Main.java#L183>
 
-3.4.1 Creating an HgQueryGraph
+### 3.4.1 Creating an HgQueryGraph
 
 Creating an HgQueryGraph requires 3 things:
-An HgTupleStream, which is the result of a join operation
-The tuple source extractor for source nodes in the graph
-The tuple target extractor for target nodes in the graph
+1. An HgTupleStream, which is the result of a join operation
+2. The tuple source extractor for source nodes in the graph
+3. The tuple target extractor for target nodes in the graph
 
-The first argument is an HgTupleStream instance which is the result of a join operation. The join operation defines an inherent relation which was specified in the predicate of the join. The second argument is the extractor for extracting the objects used for source nodes from the tuples within the stream from the first argument. The last argument does the same, but for the keys to the target nodes. These are the same types of extractors used for queries and joins in MercuryDB, and the extracted types must be the same for the graph to have any meaning The meaning of these arguments will be more apparent with a concrete example.
+The first argument is an `HgTupleStream` instance which is the result of a join operation. The join operation defines an inherent relation which was specified in the predicate of the join. The second argument is the extractor for extracting the objects used for source nodes from the tuples within the stream from the first argument. The last argument does the same, but for the keys to the target nodes. These are the same types of extractors used for queries and joins in MercuryDB, and the extracted types must be the same for the graph to have any meaning The meaning of these arguments will be more apparent with a concrete example.
 
-Consider the example where we want to know every grandparent of every person. We do this by performing a join operation, checking if the father or mother of one family is a member of the children in another. This is similar to the join we saw in 3.3.2. We then say that for each tuple in the result from the join, we are going to use the family references themselves as keys to nodes in the graph, and we are going to form edges from the family in the tuple referenced by FAMILY_ALIAS_1 to the family referenced by FAMILY_ALIAS_0. In the predicate of the join we formed a relation that checks if a parent is in the children list of another family. In the edge schema present in the last two arguments we say we want to store edges in the opposite direction. 
+Consider the example where we want to know every grandparent of every person. We do this by performing a join operation, checking if the father or mother of one family is a member of the children in another. This is similar to the join we saw in 3.3.2. We then say that for each tuple in the result from the join, we are going to use the family references themselves as keys to nodes in the graph, and we are going to form edges from the family in the tuple referenced by `FAMILY_ALIAS_1` to the family referenced by `FAMILY_ALIAS_0`. In the predicate of the join we formed a relation that checks if a parent is in the children list of another family. In the edge schema present in the last two arguments we say we want to store edges in the opposite direction. 
 
-HgQueryGraph<FamilyRelation> graph = new HgQueryGraph(
+    HgQueryGraph<FamilyRelation> graph = new HgQueryGraph(
        HgDB.join(
                FamilyRelationTable.as(FAMILY_ALIAS_0).onReference(),
                FamilyRelationTable.as(FAMILY_ALIAS_1).on.children(),
@@ -511,11 +524,11 @@ HgQueryGraph<FamilyRelation> graph = new HgQueryGraph(
 
 As the join stream is iterated over, the extractors pull the keys out from each tuple. The graph keeps track of a map of keys to internal Nodes. If the key, in this case a family instance, has not been seen, an entry is placed into this map. If it has been seen, the key is retrieved. In both cases the node associated with the target key is added the association list of the source key. 
 
-3.4.2 Using a Reachability Predicate in a Join (Transitive Closure)
+### 3.4.2 Using a Reachability Predicate in a Join (Transitive Closure)
 
-After we have built the graph, we now have access to a new, more powerful set of queries based on the relations defined by the join. In the example’s case, we can now see if a person is a descendant of another person, and we can in fact see all people that are descendants of another person. Simply checking to see if a person is a descendant of another person is a check for reachability from one node to another node in the graph. The graph has a method which returns an HgBiPredicate that can be used in the relation for a join. The following query returns all pairs of FamilyRelation instances in which the father or mother of the family referenced by FAMILY_ALIAS_1 is present in the children list of the family referenced by FAMILY_ALIAS_0.
+After we have built the graph, we now have access to a new, more powerful set of queries based on the relations defined by the join. In the example’s case, we can now see if a person is a descendant of another person, and we can in fact see all people that are descendants of another person. Simply checking to see if a person is a descendant of another person is a check for reachability from one node to another node in the graph. The graph has a method which returns an HgBiPredicate that can be used in the relation for a join. The following query returns all pairs of FamilyRelation instances in which the father or mother of the family referenced by `FAMILY_ALIAS_1` is present in the children list of the family referenced by `FAMILY_ALIAS_0`.
 
-HgDB.join(
+    HgDB.join(
        FamilyRelationTable.as(FAMILY_ALIAS_0).onReference(),
        FamilyRelationTable.as(FAMILY_ALIAS_1).onReference(),
        graph.reachabilityPredicate()).forEach(t -> {
@@ -523,81 +536,85 @@ HgDB.join(
            FamilyRelation f2 = t.get(FAMILY_ALIAS_1);
            /* f2.children is descendant of f1.father, f1.mother */ }));
 
-3.4.3 Querying the Graph Directly
+### 3.4.3 Querying the Graph Directly
 
-We can also query the graph directly without using a join. In the following example, we query for all descendants of every family in the table using a graph traversal from every family in the FamilyRelationTable:
+We can also query the graph directly without using a join. In the following example, we query for all descendants of every family in the table using a graph traversal from every family in the `FamilyRelationTable`:
 
-FamilyRelationTable.stream().forEach(f -> {
-   System.out.print(f.getFather().getName() + ", " +   
+    FamilyRelationTable.stream().forEach(f -> {
+        System.out.print(f.getFather().getName() + ", " +   
                     f.getMother().getName() + " is ascendant of ");
 
-   // query graph starting from family
-   graph.breadthFirstFrom(f).forEach(fSub -> {
-       fSub.getChildren().forEach(child -> System.out.print(child));
-   });
-});
+        // query graph starting from family
+        graph.breadthFirstFrom(f).forEach(fSub -> {
+            fSub.getChildren().forEach(child -> System.out.print(child));
+        });
+    });
 
-Phase 4: Inheritance and Polymorphism
+# Phase 4: Inheritance and Polymorphism
 
 This phase is currently a work in progress. The important thing to note is that the inheritance found in the schema will be represented in the tables. Indexes are always updated in their proper table, meaning, an “Employee” table update will also update the “Person” table given that Employee is a subclass of Person. 
 
+# Appendix A - Importing Example Projects 
 
-
-
-
-
-Appendix A - Importing Example Projects 
 This appendix will explain how to import and deploy/run our example projects in the two popular Java IDEs, IntelliJ IDEA and Eclipse.
 
 Remember, Gradle is required in order to build and execute any of the projects. All phases in this document are found in the hgdb-example repo, which can be found at:
 
-https://github.com/MercuryDB/hgdb-example
+<https://github.com/MercuryDB/hgdb-example>
 
 You can either clone the repository using that url or download it as a zip from the webpage. 
 
-Command Line
+## Command Line
 On a Unix machine, building and running the project is simple from the command line. After getting a local copy of hgdb-example, go to the installed folder and run “gradle run”. This will execute the “run” task of the build script which builds and runs all of the phases in the tutorial.
 
-IntelliJ IDEA
+## IntelliJ IDEA
 Importing the project into IntelliJ can be done by going to 
 
-File -> Import Project 
+_File -> Import Project_
 
 and then selecting the location where the hgdb-example folder resides. 
 
-Import Options
+### Import Options
 IntelliJ should then ask you how to create the project. Make sure the “Import project from external model” is selected and make sure the gradle option is selected in the menu below. Then press “Next”. 
 
-Gradle Options
+### Gradle Options
 You then need to configure what distribution of gradle IntelliJ will use. It is recommended to use the default gradle wrapper so that IntelliJ can manage the build and execution processes implemented in the build files. So select “Use default gradle wrapper” and press “Finish”.
 
-Indexing Maven Repositories
+### Indexing Maven Repositories
 MercuryDB depends on a number of repositories in Maven. After importing the project, a list of notifications might notify you that IntelliJ has not updated its index for the Maven Central repository. If this occurs, click on the “Open Repositories List” in the notification or go to IntelliJ -> Preferences -> Build, Execution, Deployment -> Build Tools -> Maven -> Repositories. Click on the maven central repository (http://repo1.maven.org/maven2) and press “Update” on the right hand side of the dialog. Then press “ok”. The repositories will continue being indexed in the background.
 
-Using Gradle to Build and Run 
+### Using Gradle to Build and Run 
 Because the project depends on a specific order of operations for the build process, we cannot simply execute the code in the Main class of each phase in the tutorial. IntelliJ will simply use the calculated classpaths from the build files and build without inserting the bytecode hooks which add elements into the database. 
 
-Go to View -> Tool Windows -> Gradle and the hgdb-example tasks should come up as well as the tasks for each phase of the project. Next double-click “run” from hgdb-example or a specific phase you want to run. This should build and run the project. This will also add that task as a run configuration in the run/debug configuration menu in the toolbar of IntelliJ. You can then select the run button next to it going forward.
+_Go to View -> Tool Windows -> Gradle_ and the hgdb-example tasks should come up as well as the tasks for each phase of the project. Next double-click “run” from hgdb-example or a specific phase you want to run. This should build and run the project. This will also add that task as a run configuration in the run/debug configuration menu in the toolbar of IntelliJ. You can then select the run button next to it going forward.
 
-Eclipse
+## Eclipse
 Importing the project in Eclipse can be done in 2 ways. First, there is a task available from the gradle build script that will generate the necessary files for an eclipse project. However, the project cannot be built from within Eclipse if this option is chosen because the set of build tasks is too complex for the Eclipse build system (however, you can still build from the command line). The second option (recommended) is to install the Gradle plugin for Eclipse and import the project as a Gradle Project. 
 
-Option 1: No Gradle Support
+### Option 1: No Gradle Support
 This is a good option for those that just want to view or modify the source code with the proper classpath present. This method, combined with building and running from the command line can be a good option.
 Run “gradle eclipse” from the root of the project
-File -> Import Project -> Existing Projects into Workspace 
+_File -> Import Project -> Existing Projects into Workspace _
 Browse -> find and select hgdb-example folder
 Finish
 
-Option 2: With Gradle Support
+### Option 2: With Gradle Support
 This option requires the Gradle Plugin for eclipse. If you have the gradle plugin you can skip to step 4. There may be more steps required in installing gradle involving setting the gradle path in eclipse. 
 
-Help -> Eclipse Marketplace
-Search for “gradle”. 
+_Help -> Eclipse Marketplace_
+
+Search for “gradle”.
+
 Install the option by Nodeclipse/Enide, EPL is the best one typically. 
-File -> Import Project -> Gradle Project
+
+_File -> Import Project -> Gradle Project_
+
 Press “Browse” and find the hgdb-example project.
+
 Press Build Model
+
 Select the phases of the project you want to import
+
 Finish
+
 You can now run all the phases by right clicking the build.gradle in the root of the project and selecting “gradle run”
