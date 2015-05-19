@@ -15,10 +15,10 @@ If you are squeamish about or unfamiliar with Java 7 and Java 8 features like la
 
 ## Getting Started
 **Required Tools:**
-Java 8 (HgDB depends on some new features in Java 1.8)
-Gradle <https://gradle.org/>
-Recommended Tools
-Java IDE (IntelliJ IDEA [preferred], or Eclipse Luna)
+* Java 8 (HgDB depends on some new features in Java 1.8)
+* Gradle <https://gradle.org/>
+* Recommended Tools
+* Java IDE (IntelliJ IDEA [preferred], or Eclipse Luna)
 
 **Details:**
 Before you get started, you need to have Gradle installed (as this is the build system we support, which is capable of running tasks in the order required to bootstrap and deploy an HgDB project). It is also recommended that you use an IDE which is friendly with Gradle such as IntelliJ IDEA, or to a lesser extent, Eclipse with the appropriate plugins.
